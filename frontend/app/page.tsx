@@ -68,13 +68,7 @@ export default function Home() {
             </span>
             <span className="text-lg font-bold tracking-tight">Multia</span>
           </div>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200 bg-white/70 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-zinc-500 backdrop-blur dark:border-zinc-800 dark:bg-zinc-900/70 dark:text-zinc-400">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-amber-500" />
-            </span>
-            Frontend prototype
-          </span>
+          
         </header>
 
         <main className="flex-1 pb-14">
@@ -92,8 +86,7 @@ export default function Home() {
             </h1>
             <p className="mx-auto mt-4 max-w-xl text-pretty text-base leading-7 text-zinc-600 dark:text-zinc-400">
               Drop in a clip of your product and describe what appears on screen — name,
-              features, specs, or pricing. This screen captures everything; connect it to the
-              backend when you’re ready to process it.
+              features, specs, or pricing.
             </p>
           </section>
 
