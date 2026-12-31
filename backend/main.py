@@ -25,17 +25,14 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
 class Clip(BaseModel):
     start_seconds: float
     end_seconds: float
     reason: str
 
-
 @lru_cache
 def whisper():
     return WhisperModel("base", device="cpu", compute_type="int8")
-
 
 def captions(source):
     audio = source.with_name("audio.wav")
@@ -79,8 +76,8 @@ def highlights(client, source, details):
 
 @app.post("/api/videos")
 def process_video(video: UploadFile, productDetails: str = Form(max_length=2000)):
-    if video.size > 100 * 1024 * 1024:
-        raise HTTPException(413, "Video exceeds 100 MB.")
+    if video.size > 50 * 1024 * 1024:
+        raise HTTPException(413, "Video exceeds 50 MB.")
     if not productDetails.strip():
         raise HTTPException(400, "Enter product details.")
     stage = "Backend configuration"

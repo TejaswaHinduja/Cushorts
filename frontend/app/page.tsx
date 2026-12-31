@@ -54,7 +54,7 @@ export default function Home() {
       {/* Background decoration */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <div className="bg-grid absolute inset-0" />
-        <div className="absolute -top-40 left-1/2 h-[30rem] w-[46rem] max-w-none -translate-x-1/2 rounded-full bg-indigo-300/30 blur-3xl dark:bg-indigo-600/[0.16]" />
+        <div className="absolute -top-40 left-1/2 h-120 w-[46rem] max-w-none -translate-x-1/2 rounded-full bg-indigo-300/30 blur-3xl dark:bg-indigo-600/[0.16]" />
         <div className="absolute -left-44 top-1/3 h-96 w-96 rounded-full bg-sky-200/40 blur-3xl dark:bg-sky-500/[0.08]" />
         <div className="absolute -right-44 bottom-0 h-96 w-96 rounded-full bg-violet-200/40 blur-3xl dark:bg-violet-600/[0.1]" />
       </div>
