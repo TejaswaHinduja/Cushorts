@@ -11,7 +11,7 @@ import {
 
 
 
-const MAX_VIDEO_BYTES = 100 * 1024 * 1024; // 100 MB
+const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // 50 MB
 const DETAILS_MAX_LENGTH = 2000;
 
 const VIDEO_ACCEPT =
@@ -243,7 +243,7 @@ export default function VideoProductForm() {
 
     if (candidate.size > MAX_VIDEO_BYTES) {
       setError(
-        `“${candidate.name}” is ${formatBytes(candidate.size)} — the maximum size is 100 MB.`,
+        `“${candidate.name}” is ${formatBytes(candidate.size)} — the maximum size is 50 MB.`,
       );
       return;
     }
@@ -426,7 +426,7 @@ export default function VideoProductForm() {
                 </span>
               ))}
               <span className="px-1 text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
-                up to 100 MB
+                up to 50 MB
               </span>
             </span>
           </label>
@@ -558,7 +558,7 @@ export default function VideoProductForm() {
             <CheckCircleIcon className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
             <div className="min-w-0 text-sm">
               <p className="font-semibold text-emerald-900 dark:text-emerald-200">
-                Captions and suggested clips
+                Captions, clips to keep and cuts to remove
               </p>
               <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words">{result}</pre>
             </div>
