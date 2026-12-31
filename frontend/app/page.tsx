@@ -94,7 +94,7 @@ export default function Home() {
 
           <p className="mt-6 flex items-center justify-center gap-2 text-center text-xs leading-5 text-zinc-500 dark:text-zinc-500">
             <ShieldCheckMark className="h-4 w-4 shrink-0 text-emerald-500" />
-            Videos are previewed locally in your browser — nothing is uploaded yet.
+            Videos are previewed locally in your browser — uploads start when you submit.
           </p>
         </main>
       </div>

@@ -206,7 +206,8 @@ export default function VideoProductForm() {
   const [details, setDetails] = useState("");
   const [isDragging, setIsDragging] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [submitted, setSubmitted] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState("");
 
   /* Revoke the local preview URL if the form unmounts. */
   useEffect(() => {
@@ -248,7 +249,7 @@ export default function VideoProductForm() {
     }
 
     setError(null);
-    setSubmitted(false);
+    setResult("");
     setPreviewFor(candidate);
     setFile(candidate);
   };
@@ -299,13 +300,13 @@ export default function VideoProductForm() {
     clearPreview();
     setFile(null);
     setError(null);
-    setSubmitted(false);
+    setResult("");
     if (inputRef.current) inputRef.current.value = "";
   };
 
   const canSubmit = file !== null && details.trim().length > 0;
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     if (!file) {
@@ -314,28 +315,33 @@ export default function VideoProductForm() {
     }
     if (!details.trim()) return;
 
-    /*
-     * Frontend-only for now. When the backend is ready, send this FormData
-     * to an API route / endpoint, e.g.:
-     *
-     *   const response = await fetch("/api/videos", { method: "POST", body: data });
-     */
     const data = new FormData();
     data.append("video", file, file.name);
     data.append("productDetails", details.trim());
 
-    console.info("[video-product-form] Captured submission (frontend-only):", {
-      video: { name: file.name, size: file.size, type: file.type },
-      productDetails: details.trim(),
-      formData: data,
-    });
-
-    setSubmitted(true);
+    setBusy(true);
+    setError(null);
+    setResult("");
+    try {
+      const api = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+      const response = await fetch(`${api}/api/videos`, { method: "POST", body: data });
+      const body = await response.json();
+      if (!response.ok) {
+        setError(typeof body.detail === "string" ? body.detail : "Processing failed.");
+        return;
+      }
+      setResult(JSON.stringify(body, null, 2));
+    } catch {
+      setError("Could not reach the video backend.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   return (
     <form
       onSubmit={handleSubmit}
+      inert={busy}
       noValidate
       className="animate-rise rounded-3xl border border-zinc-200/90 bg-white/90 p-5 shadow-xl shadow-zinc-900/[0.06] backdrop-blur-sm sm:p-8 dark:border-zinc-800 dark:bg-zinc-900/70 dark:shadow-black/30"
     >
@@ -478,8 +484,7 @@ export default function VideoProductForm() {
           </p>
         ) : (
           <p id="video-help" className="text-xs leading-5 text-zinc-500 dark:text-zinc-500">
-            Upload a clear clip of the product. It stays in your browser and is not uploaded
-            until a backend is connected.
+            Upload a clear clip of the product. Submitting saves it to storage and sends it to Gemini.
           </p>
         )}
       </div>
@@ -526,7 +531,7 @@ export default function VideoProductForm() {
           value={details}
           onChange={(event) => {
             setDetails(event.target.value);
-            setSubmitted(false);
+            setResult("");
           }}
           maxLength={DETAILS_MAX_LENGTH}
           rows={7}
@@ -545,7 +550,7 @@ export default function VideoProductForm() {
 
       {/* ------------------------- Status & actions ------------------------ */}
       <div className="mt-7 space-y-4 border-t border-zinc-100 pt-6 dark:border-zinc-800/80">
-        {submitted && file && (
+        {result && file && (
           <div
             role="status"
             className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 dark:border-emerald-500/25 dark:bg-emerald-500/10"
@@ -553,14 +558,9 @@ export default function VideoProductForm() {
             <CheckCircleIcon className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
             <div className="min-w-0 text-sm">
               <p className="font-semibold text-emerald-900 dark:text-emerald-200">
-                Captured in the browser — nothing was uploaded yet
+                Captions and suggested clips
               </p>
-              <p className="mt-1 leading-6 text-emerald-800/80 dark:text-emerald-300/80">
-                <span className="font-medium">{file.name}</span> (
-                {formatBytes(file.size)}) and {details.trim().length} characters of product
-                details are ready. Connect this form to an API route or the backend to process
-                the video.
-              </p>
+              <pre className="mt-2 max-h-80 overflow-auto whitespace-pre-wrap break-words">{result}</pre>
             </div>
           </div>
         )}
@@ -570,7 +570,7 @@ export default function VideoProductForm() {
             {canSubmit ? (
               <span className="inline-flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                 <CheckIcon className="h-3.5 w-3.5" />
-                Ready to submit
+                {busy ? "Processing video…" : "Ready to submit"}
               </span>
             ) : (
               <span className="text-zinc-400 dark:text-zinc-500">
@@ -581,10 +581,10 @@ export default function VideoProductForm() {
 
           <button
             type="submit"
-            disabled={!canSubmit}
+            disabled={!canSubmit || busy}
             className="group inline-flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition-all duration-200 hover:bg-indigo-500 hover:shadow-indigo-500/30 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500/35 active:scale-[0.98] disabled:cursor-not-allowed disabled:bg-zinc-200 disabled:text-zinc-400 disabled:shadow-none disabled:active:scale-100 dark:disabled:bg-zinc-800 dark:disabled:text-zinc-500 sm:w-auto"
           >
-            Submit brief
+            {busy ? "Processing…" : "Submit brief"}
             <ArrowRightIcon className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
           </button>
         </div>
